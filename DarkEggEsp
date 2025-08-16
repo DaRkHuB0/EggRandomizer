@@ -1,0 +1,214 @@
+local rs = game:GetService("ReplicatedStorage")
+local cs = game:GetService("CollectionService")
+local players = game:GetService("Players")
+local runService = game:GetService("RunService")
+local tweenService = game:GetService("TweenService")
+
+local lp = players.LocalPlayer
+local cam = workspace.CurrentCamera
+
+local PetToEgg = {
+    ["Silver Monkey"] = "Legendary Egg", ["Cow"] = "Legendary Egg", ["Sea Otter"] = "Legendary Egg", ["Turtle"] = "Legendary Egg", ["Polar Bear"] = "Legendary Egg",
+    ["Orange Tabby"] = "Rare Egg", ["Monkey"] = "Rare Egg", ["Spotted Deer"] = "Rare Egg", ["Rooster"] = "Rare Egg", ["Pig"] = "Rare Egg",
+    ["Black Bunny"] = "Uncommon Egg", ["Cat"] = "Uncommon Egg", ["Deer"] = "Uncommon Egg", ["Chicken"] = "Uncommon Egg",
+    ["Dog"] = "Common Egg", ["Golden Lab"] = "Common Egg", ["Bunny"] = "Common Egg",
+    ["Grey Mouse"] = "Mythical Egg", ["Squirrel"] = "Mythical Egg", ["Brown Mouse"] = "Mythical Egg", ["Red Giant Ant"] = "Mythical Egg", ["Red Fox"] = "Mythical Egg",
+    ["Dragonfly"] = "Bug Egg", ["Praying Mantis"] = "Bug Egg", ["Caterpillar"] = "Bug Egg", ["Giant Ant"] = "Bug Egg", ["Snail"] = "Bug Egg",
+    ["Raccoon"] = "Night Egg", ["Night Owl"] = "Night Egg", ["Echo Frog"] = "Night Egg", ["Frog"] = "Night Egg", ["Mole"] = "Night Egg", ["Hedgehog"] = "Night Egg",
+    ["Queen Bee"] = "Bee Egg", ["Petal Bee"] = "Bee Egg", ["Bear Bee"] = "Bee Egg", ["Honey Bee"] = "Bee Egg", ["Bee"] = "Bee Egg",
+    ["Disco Bee"] = "Anti Bee Egg", ["Butterfly"] = "Anti Bee Egg", ["Moth"] = "Anti Bee Egg", ["Tarantula Hawk"] = "Anti Bee Egg", ["Wasp"] = "Anti Bee Egg",
+    ["Starfish"] = "Common Summer Egg", ["Crab"] = "Common Summer Egg", ["Seagull"] = "Common Summer Egg",
+    ["Flamingo"] = "Rare Summer Egg", ["Toucan"] = "Rare Summer Egg", ["Sea Turtle"] = "Rare Summer Egg", ["Orangutan"] = "Rare Summer Egg", ["Seal"] = "Rare Summer Egg",
+    ["Ostrich"] = "Paradise Egg", ["Peacock"] = "Paradise Egg", ["Capybara"] = "Paradise Egg", ["Scarlet Macaw"] = "Paradise Egg", ["Mimic Octopus"] = "Paradise Egg",
+    ["Meerkat"] = "Oasis Egg", ["Sand Snake"] = "Oasis Egg", ["Axolotl"] = "Oasis Egg", ["Hyacinth Macaw"] = "Oasis Egg", ["Fennec Fox"] = "Oasis Egg",
+    ["Pterodactyl"] = "Dinosaur Egg", ["Raptor"] = "Dinosaur Egg", ["Triceratops"] = "Dinosaur Egg", ["Stegosaurus"] = "Dinosaur Egg", ["Brontosaurus"] = "Dinosaur Egg", ["T-Rex"] = "Dinosaur Egg",
+    ["Shiba Inu"] = "Zen Egg", ["Nihonzaru"] = "Zen Egg", ["Tanuki"] = "Zen Egg", ["Kappa"] = "Zen Egg", ["Tanchozuru"] = "Zen Egg", ["Kitsune"] = "Zen Egg"
+}
+
+local EggToPets = {}
+for pet, egg in pairs(PetToEgg) do
+    EggToPets[egg] = EggToPets[egg] or {}
+    table.insert(EggToPets[egg], pet)
+end
+
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "EggUI"
+gui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 280, 0, 160)
+frame.Position = UDim2.new(0, 20, 0.5, -80)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, -40, 0, 24)
+title.Position = UDim2.new(0, 10, 0, 8)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.new(1, 1, 1)
+title.BackgroundTransparency = 1
+title.Text = "Egg ESP"
+
+local minimize = Instance.new("TextButton", frame)
+minimize.Size = UDim2.new(0, 20, 0, 20)
+minimize.Position = UDim2.new(1, -30, 0, 10)
+minimize.Text = "-"
+minimize.Font = Enum.Font.GothamBold
+minimize.TextSize = 16
+minimize.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+minimize.TextColor3 = Color3.new(1, 1, 1)
+
+local toggle = Instance.new("TextButton", frame)
+toggle.Size = UDim2.new(0.9, 0, 0, 36)
+toggle.Position = UDim2.new(0.05, 0, 0, 50)
+toggle.Font = Enum.Font.GothamBold
+toggle.TextSize = 16
+toggle.TextColor3 = Color3.new(1, 1, 1)
+toggle.Text = "OFF"
+toggle.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+
+local timerLabel = Instance.new("TextLabel", frame)
+timerLabel.Size = UDim2.new(1, -20, 0, 20)
+timerLabel.Position = UDim2.new(0, 10, 0, 100)
+timerLabel.Font = Enum.Font.Gotham
+timerLabel.TextSize = 13
+timerLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+timerLabel.TextXAlignment = Enum.TextXAlignment.Left
+timerLabel.Text = "Timer: --"
+timerLabel.BackgroundTransparency = 1
+
+local madeBy = Instance.new("TextLabel", frame)
+madeBy.Size = UDim2.new(1, -20, 0, 20)
+madeBy.Position = UDim2.new(0, 10, 1, -24)
+madeBy.Font = Enum.Font.Gotham
+madeBy.TextSize = 12
+madeBy.TextColor3 = Color3.fromRGB(150, 150, 150)
+madeBy.Text = "Made by - xec"
+madeBy.BackgroundTransparency = 1
+madeBy.TextXAlignment = Enum.TextXAlignment.Right
+
+local minimized = false
+local SpoofEnabled = false
+local spoofData, espCache, highlightCache = {}, {}, {}
+
+minimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    minimize.Text = minimized and "+" or "-"
+    for _, v in ipairs(frame:GetChildren()) do
+        if v ~= title and v ~= minimize and v ~= madeBy then
+            v.Visible = not minimized
+        end
+    end
+    local goalSize = minimized and UDim2.new(0, 140, 0, 40) or UDim2.new(0, 280, 0, 160)
+    tweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = goalSize }):Play()
+end)
+
+toggle.MouseButton1Click:Connect(function()
+    SpoofEnabled = not SpoofEnabled
+    toggle.Text = SpoofEnabled and "ON" or "OFF"
+    toggle.BackgroundColor3 = SpoofEnabled and Color3.fromRGB(0, 170, 85) or Color3.fromRGB(60, 60, 60)
+end)
+
+local function AddEggESP(model)
+    if model:GetAttribute("OWNER") ~= lp.Name then return end
+    local uuid = model:GetAttribute("OBJECT_UUID")
+    local eggName = model:GetAttribute("EggName")
+    if not uuid or not eggName or espCache[uuid] then return end
+
+    local label = Drawing.new("Text")
+    label.Size = 18
+    label.Center = true
+    label.Outline = true
+    label.OutlineColor = Color3.new()
+    label.Color = Color3.new(1, 1, 1)
+    label.Visible = false
+
+    local petList = EggToPets[eggName] or {}
+    local petName = petList[math.random(1, #petList)] or "???"
+
+    spoofData[uuid] = {
+        Egg = eggName,
+        Pet = petName,
+        Time = 10,
+        Confirmed = false,
+        Model = model,
+        Label = label
+    }
+    espCache[uuid] = label
+
+    local highlight = Instance.new("Highlight")
+    highlight.FillColor = Color3.fromRGB(100, 200, 255)
+    highlight.FillTransparency = 0.25
+    highlight.OutlineColor = Color3.new(1, 1, 1)
+    highlight.OutlineTransparency = 0
+    highlight.Adornee = model
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = model
+    highlightCache[uuid] = highlight
+end
+
+local function RemoveEggESP(model)
+    local uuid = model:GetAttribute("OBJECT_UUID")
+    if espCache[uuid] then espCache[uuid]:Remove() end
+    if highlightCache[uuid] then highlightCache[uuid]:Destroy() end
+    espCache[uuid] = nil
+    highlightCache[uuid] = nil
+    spoofData[uuid] = nil
+end
+
+runService.RenderStepped:Connect(function()
+    for uuid, data in pairs(spoofData) do
+        local model = data.Model
+        if not model or not model:IsDescendantOf(workspace) then
+            data.Label.Visible = false
+            continue
+        end
+        local pos, onScreen = cam:WorldToViewportPoint(model:GetPivot().Position)
+        if onScreen then
+            data.Label.Position = Vector2.new(pos.X, pos.Y - 18)
+            data.Label.Visible = true
+            local timer = data.Confirmed and "" or (" [" .. tostring(data.Time) .. "s]")
+            data.Label.Text = string.format("%s | %s%s", data.Egg, data.Pet, timer)
+        else
+            data.Label.Visible = false
+        end
+    end
+end)
+
+task.spawn(function()
+    while true do
+        if SpoofEnabled then
+            for uuid, data in pairs(spoofData) do
+                if not data.Confirmed then
+                    data.Time -= 1
+                    timerLabel.Text = "Timer: " .. data.Time .. "s"
+                    if data.Time <= 0 then
+                        local list = EggToPets[data.Egg] or {}
+                        data.Pet = list[math.random(1, #list)] or "???"
+                        data.Time = 10
+                    end
+                end
+            end
+        end
+        task.wait(1)
+    end
+end)
+
+lp.Character.ChildAdded:Connect(function(child)
+    if not child:IsA("Model") or not PetToEgg[child.Name] then return end
+    for uuid, data in pairs(spoofData) do
+        if not data.Confirmed and (data.Model.Position - child.Position).Magnitude < 10 then
+            data.Pet = child.Name
+            data.Confirmed = true
+        end
+    end
+end)
+
+for _, egg in ipairs(cs:GetTagged("PetEggServer")) do
+    task.spawn(AddEggESP, egg)
+end
+cs:GetInstanceAddedSignal("PetEggServer"):Connect(AddEggESP)
+cs:GetInstanceRemovedSignal("PetEggServer"):Connect(RemoveEggESP)
